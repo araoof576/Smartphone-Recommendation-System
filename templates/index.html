@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>📱 Mobile Recommendation System</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>📱 Mobile Recommendation System</h1>
+
+    <form id="recommend-form">
+      <label>💰 Budget ($):</label>
+      <input type="number" id="price" required placeholder="e.g., 900">
+
+      <label>⚙️ Preferred OS:</label>
+      <select id="os">
+        <option value="iOS">iOS</option>
+        <option value="Android">Android</option>
+      </select>
+
+      <label>🎯 Priority:</label>
+      <select id="priority">
+        <option value="Performance">Performance</option>
+        <option value="Gaming">Gaming</option>
+        <option value="Camera Quality">Camera Quality</option>
+        <option value="Longevity">Longevity</option>
+      </select>
+
+      <button type="submit">Get Recommendations</button>
+    </form>
+
+    <div id="recommendations"></div>
+
+    <hr>
+
+    <h2>💬 Feedback</h2>
+    <textarea id="review" rows="3" placeholder="Write your feedback here..."></textarea>
+    <button id="send-feedback">Submit Feedback</button>
+    <p id="sentiment"></p>
+  </div>
+
+  <script>
+    // --- Recommendation Form ---
+    document.getElementById("recommend-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const data = {
+        price: document.getElementById("price").value,
+        os: document.getElementById("os").value,
+        priority: document.getElementById("priority").value
+      };
+
+      const res = await fetch("/recommend", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+      });
+
+      const recommendations = await res.json();
+
+      if (recommendations.length === 0) {
+        document.getElementById("recommendations").innerHTML = "<p>No mobiles found for your preferences.</p>";
+        return;
+      }
+
+      let output = "<h3>Recommended Mobiles:</h3><ul>";
+      recommendations.forEach(m => {
+        output += `<li><strong>${m["Mobile Name"]}</strong> — Sales Probability: ${m["Sales Probability"]}</li>`;
+      });
+      output += "</ul>";
+
+      document.getElementById("recommendations").innerHTML = output;
+    });
+
+    // --- Feedback Form ---
+    document.getElementById("send-feedback").addEventListener("click", async () => {
+      const review = document.getElementById("review").value;
+
+      if (!review.trim()) {
+        document.getElementById("sentiment").innerText = "⚠️ Please enter feedback first.";
+        return;
+      }
+
+      const res = await fetch("/feedback", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ review })
+      });
+
+      const result = await res.json();
+      document.getElementById("sentiment").innerText = `Sentiment: ${result.sentiment}`;
+    });
+  </script>
+</body>
+</html>
